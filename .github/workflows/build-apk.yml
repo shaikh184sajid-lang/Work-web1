@@ -1,0 +1,41 @@
+name: Build Debug APK
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [ "main", "master" ]
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Extract zip
+        run: |
+          unzip -o WorkWeb-Android-Project*.zip -d extracted_src
+          if [ -d "extracted_src/WorkWeb/app" ]; then
+            cp -r extracted_src/WorkWeb/* .
+          elif [ -d "extracted_src/app" ]; then
+            cp -r extracted_src/* .
+          fi
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Grant execute permission for gradlew
+        run: chmod +x gradlew
+
+      - name: Build APK
+        run: ./gradlew assembleDebug
+
+      - name: Upload APK artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: WorkWeb-debug-apk
+          path: app/build/outputs/apk/debug/app-debug.apk
+          
